@@ -1,0 +1,23 @@
+/* Keep the site's layout available for lazy-loaded results. */
+html[data-bili-focus] {
+  overflow: hidden !important;
+  background: Canvas !important;
+}
+html[data-bili-focus] > body {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html[data-bili-focus="home"] > body {
+  display: none !important;
+}
+html[data-bili-focus] > #bili-focus-view {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+}
+html:not([data-bili-focus]) > #bili-focus-view {
+  display: none !important;
+}

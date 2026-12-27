@@ -1,0 +1,81 @@
+/* Leave the native upload grid, pagination, sorting and dialogs in place. */
+#biliMainHeader, #app > .space-theme-bg, #app > .space-navbar,
+.space-header .header-toutu, .space-header .header-upinfo-bg-shadow,
+.space-header .operations, .space-header .upinfo-detail__top > :not(.nickname,.bf-live),
+.space-upload .upload-sidenav, .space-main .space-float,
+.route_home .space-home, .video-body .request-blocked:has(+ #bf-available),
+.video:has(#bf-available) .video-header__bottom {
+  display:none !important;
+}
+body:has(.space-header), #app:has(.space-header) {
+  background:var(--bg1,#fff) !important;
+  padding-top:0 !important;
+  margin-top:0 !important;
+}
+#app > .space-header, #app > .space-main {
+  box-sizing:border-box;
+  width:min(1180px,94%) !important;
+  margin:0 auto !important;
+  padding:0 !important;
+  min-width:0 !important;
+}
+#app > .space-header {
+  position:relative !important;
+  align-items:center !important;
+  justify-content:center !important;
+  height:130px !important;
+  background:transparent !important;
+  border-bottom:1px solid var(--line_regular,#e4e9ee);
+}
+#app > .space-header .header-upinfo {
+  position:absolute !important;
+  inset:0 !important;
+  height:100% !important;
+  width:100% !important;
+  padding:0 !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+}
+.space-header:has(.live-ani) .bf-live {display:none !important}
+.video-header__top .title[data-bf-count]::after {
+  content:attr(data-bf-count);
+  margin-left:10px;
+  color:var(--text2,#667281);
+  font:normal 15px "Microsoft YaHei",sans-serif;
+}
+.space-header .upinfo-detail {min-width:0 !important}
+.space-header .upinfo__main {flex:1;min-width:0}
+.space-header .nickname {
+  color:var(--text1,#192532) !important;
+  text-shadow:none !important;
+  font-weight:600 !important;
+}
+.space-header .header-sign, .space-header .header-sign * {
+  color:var(--text2,#687684) !important;
+  text-shadow:none !important;
+}
+.space-header a.bf-home,.space-header a.bf-live {
+  font:14px/1.5 "Microsoft YaHei",sans-serif;
+  border-radius:20px; padding:7px 16px;
+  color:var(--brand_blue,#008ec1); border:1px solid currentColor;
+  white-space:nowrap;
+}
+.space-header a.bf-live {
+  padding:3px 10px; font-size:13px;
+  color:white; background:#e53971; border:none;
+}
+.space-header a.bf-live::before {content:"●";font-size:10px;margin-right:6px}
+.space-header a.bf-home:hover {background:#00aeec12}
+.space-main .space-upload {margin:0 !important; padding:26px 0 !important}
+.space-main .space-upload .upload-content {
+  margin:0 !important; padding:0 !important; width:100% !important; min-width:0 !important;
+}
+.video-body:has(#bf-available) {display:block !important; height:auto !important}
+#bf-available {width:100%;color:var(--text1,#192532);padding:0 0 40px}
+#bf-available p {color:var(--text2,#667281);font-size:14px;margin:0 0 22px}
+#bf-available button {background:none;color:var(--brand_blue,#008ec1);border:0;cursor:pointer;margin-left:10px}
+#bf-available>div {display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 20px}
+#bf-available .bf-item {min-width:0;text-decoration:none;color:inherit}
+#bf-available .bf-item:hover {color:var(--brand_blue,#008ec1)}
+#bf-available img {display:block;object-fit:cover;width:100%;aspect-ratio:16/9;border-radius:10px;background:#eef3f6}
+#bf-available span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 15px/1.5 "Microsoft YaHei",sans-serif;margin-top:9px}

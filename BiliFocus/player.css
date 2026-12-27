@@ -1,0 +1,15 @@
+/* The episode picker and recommendations share .rcmd-tab. Keep the picker. */
+.right-container :is(
+  [class*="recommend-list"], .rec-list, .rec-footer, .next-play,
+  .video-page-card-small, .recommend-video, .related-video,
+  .right-bottom-banner, .video-card-ad-small, .ad-report,
+  .video-pod-above-modules__inner > :has(.ad-report)
+),
+#reco_list, #reco_list_v2, #right-bottom-banner, #slide_ad,
+.v-wrap .r-con .recommend-list,
+.v-wrap .r-con .rec-list,
+/* Series and film pages use generated class suffixes. */
+.plp-r :is([class*="recommend_wrap__" i], [class*="RecommendItem_wrap__" i],
+  .recommend-list, .ad-report, .right-bottom-banner) {
+  display: none !important;
+}

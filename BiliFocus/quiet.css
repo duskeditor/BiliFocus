@@ -1,0 +1,12 @@
+/* Keep the native search input and submit action, including after header re-renders. */
+.nav-search-panel, .center-search__bar .search-panel,
+.center-search-container :is(.suggestions, .trending, .search-history),
+#biliMainHeader :is(.search-suggest, .search-popup, .search-panel, .suggest-wrap),
+.nav-bar-search :is(.search-panel, .suggestions, .suggest-list),
+.bili-header :is(.search-panel, .suggestions, .search-suggest),
+#nav_searchform + .suggest-wrap {
+  display: none !important;
+}
+.center-search__bar.is-focus #nav-searchform {
+  border-radius: 8px !important;
+}

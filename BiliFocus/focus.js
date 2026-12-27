@@ -27,6 +27,39 @@
     location.assign(searchURL(query, type).href);
   }
 
+  function normalizeSearchText(value) {
+    return value.normalize('NFKC').toLocaleLowerCase('en-US')
+      .replace(/[\u0027\u2018\u2019\u02bc\u0060\u00b4]/g, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+
+  function matchesKeyword(title, query) {
+    const result = normalizeSearchText(title);
+    const wanted = normalizeSearchText(query);
+    if (!wanted) return true;
+    if (result.includes(wanted)) return true;
+
+    // All distinct Latin/numeric words must appear. This prevents a result
+    // matching only one generic word in a multi-word search.
+    const words = [...new Set(wanted.match(/[a-z0-9]+/g) || [])];
+    if (words.some(word => !result.includes(word))) return false;
+
+    // One- and two-character CJK searches need an exact match. For longer
+    // CJK queries, overlapping bigrams allow ordinary word-order variations
+    // while rejecting titles that share only a broad, generic word.
+    const cjkRuns = wanted.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu) || [];
+    for (const run of cjkRuns) {
+      if (result.includes(run)) continue;
+      if ([...run].length < 3) return false;
+      const chars = [...run];
+      const pairs = new Set(Array.from({length: chars.length - 1}, (_, i) => chars[i] + chars[i + 1]));
+      let overlap = 0;
+      for (const pair of pairs) if (result.includes(pair)) overlap++;
+      if (overlap < 2 || overlap / pairs.size < 0.6) return false;
+    }
+    return words.length > 0 || cjkRuns.length > 0;
+  }
+
   function cover(card, type) {
     const img = type === 'upuser'
       ? card.querySelector('img.bili-avatar-face, .search-user-avatar img[src*="/face/"], img.b-avatar__face') ||
@@ -63,6 +96,7 @@
       // Bilibili title attributes can contain HTML entities. The browser has already decoded textContent.
       const title = (heading?.textContent || heading?.title || link.textContent || link.title || '').trim();
       if (!title) continue;
+      if (!matchesKeyword(title, keyword)) continue;
       seen.add(key);
       items.push({
         title, url: 'https://' + key + (type === 'pgc' ? link.search : ''), image: cover(card, type),
@@ -184,8 +218,10 @@
       const empty = [...document.querySelectorAll('.search-content .empty, .search-empty, .no-result, .no-data, .vui_empty')]
         .some(el => el.getClientRects().length && /没有找到|没有相关|未找到|无搜索结果|暂无相关|寂寞如雪/.test(el.textContent));
       const results = empty ? [] : readResults(document, category);
+      const hasCards = !!document.querySelector(selectors[category][0]);
       const retry = !results.length && !empty && timedOut;
       const message = results.length ? '' : empty ? '没有找到相关结果，换个关键词试试。'
+        : hasCards ? '没有找到明显匹配的结果，试试更具体的关键词。'
         : retry ? '暂时没有读取到结果。' : '正在搜索…';
       const signature = JSON.stringify([results, message]);
       if (last === signature) return;

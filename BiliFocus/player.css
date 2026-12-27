@@ -1,3 +1,17 @@
+/* #1: remove the tag controls before Bilibili can open inline search or a new tab.
+   Keep video descriptions, the action toolbar, comments and episode labels intact. */
+.video-tag-container, #v_tag, #v_tag_report,
+.left-container .tag-panel, .video-info-container .tag-panel,
+.video-tags:has(.tag-link), .tag-panel:has(.ordinary-tag, .topic-tag, .tag-link),
+.ordinary-tag, .topic-tag:has(.tag-link), a.tag-link,
+a[href*="search.bilibili.com/"][href*="from_source=video_tag"],
+.video-tag-popover, .tag-search-panel, .video-tag-search,
+.video-search-drawer, .video-search-panel, .search-side-panel,
+.right-container :is(.search-panel, .search-drawer, .search-result-panel),
+iframe[src*="search.bilibili.com/"][src*="from_source=video_tag"] {
+  display: none !important;
+}
+
 /* The episode picker and recommendations share .rcmd-tab. Keep the picker. */
 .right-container :is(
   [class*="recommend-list"], .rec-list, .rec-footer, .next-play,

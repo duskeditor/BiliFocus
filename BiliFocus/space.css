@@ -1,5 +1,5 @@
 /* Leave the native upload grid, pagination, sorting and dialogs in place. */
-#biliMainHeader, #app > .space-theme-bg, #app > .space-navbar,
+#app > .space-theme-bg, #app > .space-navbar,
 .space-header .header-toutu, .space-header .header-upinfo-bg-shadow,
 .space-header .operations, .space-header .upinfo-detail__top > :not(.nickname,.bf-live),
 .space-upload .upload-sidenav, .space-main .space-float,

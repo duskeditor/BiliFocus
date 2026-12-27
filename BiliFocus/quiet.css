@@ -1,4 +1,15 @@
-/* Keep the native search input and submit action, including after header re-renders. */
+/* Only site navigation. Episode lists and the player use their own headers. */
+#biliMainHeader, #bili-header-container, #internationalHeader,
+.bili-header, .bili-header__bar, .bili-header__menu,
+.international-header, .international-header-fixed, .mini-header,
+.z-top-container:has(.z_top, .bili-header, .bili-header__bar),
+.bili-header-m, .bili-header__banner, .bili-header__channel {
+  display: none !important;
+  min-height: 0 !important;
+  height: 0 !important;
+}
+
+/* Some legacy header versions mount the suggestions outside the header. */
 .nav-search-panel, .center-search__bar .search-panel,
 .center-search-container :is(.suggestions, .trending, .search-history),
 #biliMainHeader :is(.search-suggest, .search-popup, .search-panel, .suggest-wrap),
@@ -6,7 +17,4 @@
 .bili-header :is(.search-panel, .suggestions, .search-suggest),
 #nav_searchform + .suggest-wrap {
   display: none !important;
-}
-.center-search__bar.is-focus #nav-searchform {
-  border-radius: 8px !important;
 }

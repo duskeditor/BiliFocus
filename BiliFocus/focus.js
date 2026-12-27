@@ -60,7 +60,8 @@
       if (seen.has(key)) continue;
       const heading = card.querySelector('.user-content h2 a, h3, .media-card-content-head-title a, .title')
         || links.find(a => a.textContent.trim() && !a.querySelector('img, picture'));
-      const title = (heading?.title || heading?.textContent || link.title || '').trim();
+      // Bilibili title attributes can contain HTML entities. The browser has already decoded textContent.
+      const title = (heading?.textContent || heading?.title || link.textContent || link.title || '').trim();
       if (!title) continue;
       seen.add(key);
       items.push({

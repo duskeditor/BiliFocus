@@ -93,16 +93,18 @@
       if (seen.has(key)) continue;
       const heading = card.querySelector('.user-content h2 a, h3, .media-card-content-head-title a, .title')
         || links.find(a => a.textContent.trim() && !a.querySelector('img, picture'));
-      // Bilibili title attributes can contain HTML entities. The browser has already decoded textContent.
-      const title = (heading?.textContent || heading?.title || link.textContent || link.title || '').trim();
+      // Strip residual encoding before matching. The cover link can contain
+      // view counts and a duration, so prefer title metadata to its raw text.
+      const title = biliText.first(heading?.textContent, heading?.title, heading?.getAttribute('aria-label'),
+        link.title, link.getAttribute('aria-label'), link.querySelector('img')?.alt, link.textContent);
       if (!title) continue;
       if (!matchesKeyword(title, keyword)) continue;
       seen.add(key);
       items.push({
         title, url: 'https://' + key + (type === 'pgc' ? link.search : ''), image: cover(card, type),
         uid: type === 'upuser' ? key.split('/')[1] : '',
-        info: card.querySelector(details)?.textContent.trim() || '',
-        duration: card.querySelector('.bili-video-card__stats__duration, .duration')?.textContent.trim() || ''
+        info: biliText.clean(card.querySelector(details)?.textContent),
+        duration: biliText.clean(card.querySelector('.bili-video-card__stats__duration, .duration')?.textContent)
       });
       if (type !== 'pgc' && items.length === limit) break;
     }
@@ -121,6 +123,7 @@
   function movieLoader(view) {
     const onlyFilms = category === 'pgc';
     const found = new Map();
+    const pages = new Set();
     let started = false;
     let page = 1;
     let count = null;
@@ -141,21 +144,25 @@
             doc = new DOMParser().parseFromString(await response.text(), 'text/html');
             if (doc.querySelector('#risk-captcha-app') || /^验证码/.test(doc.title)) throw new Error('verification');
           }
-          const rows = readResults(doc, 'pgc');
+          const cards = [...doc.querySelectorAll('.media-card')];
           if (page === 1) {
             count = movieCount(doc) ?? count;
           }
-          if (!rows.length) {
+          if (!cards.length) {
             if (count === 0 || doc.querySelector('.search-content .no-data') ||
                 (page > 1 && (count === Infinity || count === null) && doc.querySelector('.search-content'))) break;
             throw new Error('no film data');
           }
-          const previous = found.size;
-          for (const row of rows) found.set(row.url.split('?')[0], row);
-          if (previous === found.size) throw new Error('repeated film page');
-          loaded += doc.querySelectorAll('.media-card').length;
+          // An entire page can be filtered out. Detect repetitions and the
+          // last page using the original cards, independently of matching.
+          const signature = JSON.stringify(cards.map(c =>
+            c.querySelector('a[href*="/bangumi/play/"]')?.pathname || c.textContent));
+          if (pages.has(signature)) throw new Error('repeated film page');
+          pages.add(signature);
+          for (const row of readResults(doc, 'pgc')) found.set(row.url.split('?')[0], row);
+          loaded += cards.length;
           if (count !== null && loaded >= count) break;
-          if ((count === null || count === Infinity) && rows.length < 12 &&
+          if ((count === null || count === Infinity) && cards.length < 12 &&
               !doc.querySelector('button[aria-label="下一页"]:not(:disabled)')) break;
           page++;
           render('正在加载更多影视…');
@@ -239,7 +246,7 @@
           change.target.matches('.geetest_panel, .geetest_box'))) schedule();
     });
     observer.observe(document, {childList:true, subtree:true, characterData:true,
-      attributes:true, attributeFilter:['href', 'src', 'srcset', 'data-src', 'title', 'style', 'hidden']});
+      attributes:true, attributeFilter:['href', 'src', 'srcset', 'data-src', 'title', 'alt', 'aria-label', 'style', 'hidden']});
     update();
     if (keyword) {
       document.addEventListener('DOMContentLoaded', schedule, {once:true});

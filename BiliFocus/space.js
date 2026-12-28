@@ -31,7 +31,7 @@
         if (!a || a.hostname !== 'www.bilibili.com' || !/^\/video\/(BV\w+|av\d+)\/?$/i.test(a.pathname)) continue;
         const src = card.querySelector('.bili-cover-card__thumbnail img, img')?.src;
         const image = /^https:\/\/[\w.-]+\.(hdslb|biliimg)\.com\//.test(src) ? src : '';
-        const title = a.textContent.trim();
+        const title = biliText.first(a.textContent, a.title, a.parentElement.title);
         if (title) videos.set(a.pathname, {title, image, url:'https://www.bilibili.com' + a.pathname});
       }
     }

@@ -8,7 +8,7 @@ function createFocusView(host, keyword, category, onSearch) {
         --ink:#1b2430; --soft:#677484; --line:#e4e9ee; --paper:white;
         --accent:#008abe; --hover:#f2f9fc; --button:#009acb;
         color-scheme:light; background:var(--paper); color:var(--ink);
-        font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+        font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei",system-ui,"Segoe UI Emoji","Segoe UI Symbol","Cambria Math",sans-serif;
         height:100%; padding:clamp(22px,5vh,54px) 18px 32px;
         overflow:auto; overscroll-behavior:contain;
       }
@@ -168,7 +168,7 @@ function createFocusView(host, keyword, category, onSearch) {
     if (item.image || item.uid) {
       const frame = element('figure', link);
       const fallback = () => {
-        if (item.uid) frame.textContent = Array.from(item.title)[0];
+        if (item.uid) frame.textContent = new Intl.Segmenter().segment(item.title).containing(0).segment;
         else frame.remove();
       };
       if (item.image) {
